@@ -12,7 +12,7 @@
     "docs:test": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-exclude=\".vitepress/tests/**\" \".vitepress/tests/*.test.mjs\""
   },
   "devDependencies": {
-    "mermaid": "^12.2.0",
+    "mermaid": "^12.3.0",
     "vitepress": "^1.6.4"
   }
 }
