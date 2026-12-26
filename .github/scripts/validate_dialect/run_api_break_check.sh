@@ -1,9 +1,10 @@
 #!/bin/sh
 # Run mavlink's check_api_break.py in this repository and turn its result
-# into a verdict: a break is a warning, or an error when enforcing, and a run
-# that ends without the checker's verdict is an error either way. The
-# checker's output goes to stdout, and to the step summary when
-# GITHUB_STEP_SUMMARY is set.
+# into a verdict: a break is a warning, or an error when enforcing; a file
+# the checker could not check is an error either way; and a run that ends
+# without the checker's verdict is an error either way. The checker's
+# output goes to stdout, and to the step summary when GITHUB_STEP_SUMMARY
+# is set.
 #
 # Usage: run_api_break_check.sh <checker> <enforce>
 #   checker  mavlink's scripts/check_api_break.py
@@ -37,6 +38,18 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
 		cat "$output"
 		echo '```'
 	} >>"$GITHUB_STEP_SUMMARY"
+fi
+
+# A file the checker could not check is always an error, even when breaks
+# are only warnings: an unreadable file may hide a break, and the checker
+# keeps checking the other files, so a break line can appear beside it.
+if grep -q '^Could not check ' "$output"; then
+	message="check_api_break.py could not check one or more files"
+	if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+		message="$message, listed in the step summary"
+	fi
+	report error "API break check" "$message"
+	exit 1
 fi
 
 if [ "$status" -eq 0 ]; then
